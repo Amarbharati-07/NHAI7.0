@@ -42,7 +42,7 @@ export default function DashboardScreen({ navigation }) {
         text: 'Logout', style: 'destructive',
         onPress: async () => {
           await clearSupervisorSession();
-          navigation.replace('Login');
+          navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
       },
     ]);
