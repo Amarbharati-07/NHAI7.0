@@ -60,7 +60,7 @@ export default function RegisterWorkerScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xxl }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
       >
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Worker Information</Text>

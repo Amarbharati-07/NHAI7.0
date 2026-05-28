@@ -51,7 +51,7 @@ export default function WorkerDetailScreen({ navigation, route }) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xxl }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
       >
         <View style={styles.profileCard}>
           <View style={styles.bigAvatar}>

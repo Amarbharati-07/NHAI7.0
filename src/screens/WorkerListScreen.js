@@ -83,10 +83,7 @@ export default function WorkerListScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: insets.bottom + SPACING.xl },
-        ]}
+        contentContainerStyle={[styles.listContent, { flexGrow: 1, paddingBottom: 120 }]}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.workerCard}

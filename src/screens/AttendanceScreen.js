@@ -199,10 +199,7 @@ export default function AttendanceScreen({ navigation }) {
             data={workers}
             keyExtractor={item => item.id}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[
-              styles.listContent,
-              { paddingBottom: insets.bottom + SPACING.xl },
-            ]}
+            contentContainerStyle={[styles.listContent, { flexGrow: 1, paddingBottom: 120 }]}
             renderItem={({ item }) => (
               <WorkerAttendanceCard worker={item} onPress={() => confirmAttendance(item)} />
             )}

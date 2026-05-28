@@ -96,7 +96,7 @@ export default function DashboardScreen({ navigation }) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
-        contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xl }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.sectionTitle}>Quick Actions</Text>

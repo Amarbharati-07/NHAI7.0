@@ -91,10 +91,7 @@ export default function AttendanceHistoryScreen({ navigation }) {
         data={filteredRecords}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: insets.bottom + SPACING.xl },
-        ]}
+        contentContainerStyle={[styles.listContent, { flexGrow: 1, paddingBottom: 120 }]}
         renderItem={({ item }) => (
           <View style={styles.record}>
             <View style={styles.dateCol}>
