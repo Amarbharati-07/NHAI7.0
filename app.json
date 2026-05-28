@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Toll Attendance",
+    "slug": "toll-attendance",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0A0A0F"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tollattendance.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera is required for face registration and attendance marking.",
+        "NSPhotoLibraryUsageDescription": "Photo library access for worker registration."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0A0F"
+      },
+      "package": "com.tollattendance.app",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Allow Toll Attendance to access your camera." }]
+    ]
+  }
+}
