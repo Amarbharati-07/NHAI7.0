@@ -26,20 +26,13 @@ export default function WorkerListScreen({ navigation }) {
   );
 
   const handleDelete = (worker) => {
-    Alert.alert(
-      'Delete Worker',
-      `Remove ${worker.name} from the system? This cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete', style: 'destructive',
-          onPress: async () => {
-            await deleteWorker(worker.id);
-            loadWorkers();
-          },
-        },
-      ]
-    );
+    Alert.alert('Delete Worker', `Remove ${worker.name}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete', style: 'destructive',
+        onPress: async () => { await deleteWorker(worker.id); loadWorkers(); },
+      },
+    ]);
   };
 
   return (
@@ -47,43 +40,43 @@ export default function WorkerListScreen({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      {/* Fixed header */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Workers ({workers.length})</Text>
-        <TouchableOpacity
-          style={styles.addBtn}
-          onPress={() => navigation.navigate('RegisterWorker')}
-        >
+        <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate('RegisterWorker')}>
           <Text style={styles.addBtnText}>+ Add</Text>
         </TouchableOpacity>
       </View>
 
+      {/* Search */}
       <View style={styles.searchBox}>
         <Text style={styles.searchIcon}>🔍</Text>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by name or employee ID..."
+          placeholder="Search by name or ID..."
           placeholderTextColor={COLORS.textMuted}
           value={search}
           onChangeText={setSearch}
           returnKeyType="search"
         />
         {search.length > 0 && (
-          <TouchableOpacity onPress={() => setSearch('')} style={styles.clearBtn}>
+          <TouchableOpacity onPress={() => setSearch('')}>
             <Text style={styles.clearText}>✕</Text>
           </TouchableOpacity>
         )}
       </View>
 
+      {/* List */}
       <FlatList
         data={filtered}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={[styles.listContent, { flexGrow: 1, paddingBottom: 120 }]}
+        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 120 }]}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.workerCard}
@@ -96,14 +89,12 @@ export default function WorkerListScreen({ navigation }) {
             </View>
             <View style={styles.info}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.sub}>{item.employeeId} • {item.designation}</Text>
-              <Text style={styles.shift}>{item.shift}</Text>
+              <Text style={styles.sub} numberOfLines={1}>{item.employeeId} • {item.designation}</Text>
+              <Text style={styles.shift} numberOfLines={1}>{item.shift}</Text>
             </View>
             <View style={styles.rightCol}>
               <View style={[styles.faceBadge, item.faceRegistered ? styles.faceOk : styles.facePending]}>
-                <Text style={styles.faceText}>
-                  {item.faceRegistered ? '✅ Face' : '⚠️ No Face'}
-                </Text>
+                <Text style={styles.faceText}>{item.faceRegistered ? '✅ Face' : '⚠️ No Face'}</Text>
               </View>
               <Text style={styles.holdHint}>Hold to delete</Text>
             </View>
@@ -145,14 +136,13 @@ const styles = StyleSheet.create({
   addBtnText: { fontSize: 14, color: COLORS.primary, fontWeight: '700' },
   searchBox: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: COLORS.bgCard, margin: SPACING.lg,
-    marginBottom: SPACING.sm, borderRadius: RADIUS.md,
-    paddingHorizontal: SPACING.md, borderWidth: 1, borderColor: COLORS.border,
+    backgroundColor: COLORS.bgCard, margin: SPACING.lg, marginBottom: SPACING.sm,
+    borderRadius: RADIUS.md, paddingHorizontal: SPACING.md,
+    borderWidth: 1, borderColor: COLORS.border,
   },
   searchIcon: { fontSize: 16, marginRight: SPACING.sm },
-  searchInput: { flex: 1, paddingVertical: SPACING.md, color: COLORS.text, fontSize: 14 },
-  clearBtn: { padding: 4 },
-  clearText: { fontSize: 14, color: COLORS.textMuted },
+  searchInput: { flex: 1, paddingVertical: 12, color: COLORS.text, fontSize: 14 },
+  clearText: { fontSize: 14, color: COLORS.textMuted, padding: 4 },
   listContent: { padding: SPACING.lg, paddingTop: SPACING.sm },
   workerCard: {
     flexDirection: 'row', alignItems: 'center',
@@ -162,10 +152,8 @@ const styles = StyleSheet.create({
   },
   avatar: {
     width: 48, height: 48, borderRadius: 24,
-    backgroundColor: COLORS.primaryGlow,
-    borderWidth: 1, borderColor: COLORS.primary,
-    justifyContent: 'center', alignItems: 'center',
-    marginRight: SPACING.md,
+    backgroundColor: COLORS.primaryGlow, borderWidth: 1, borderColor: COLORS.primary,
+    justifyContent: 'center', alignItems: 'center', marginRight: SPACING.md,
   },
   avatarText: { fontSize: 20, fontWeight: '800', color: COLORS.primary },
   info: { flex: 1 },

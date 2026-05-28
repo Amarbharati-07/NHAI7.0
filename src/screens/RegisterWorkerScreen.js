@@ -4,7 +4,6 @@ import {
   StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { saveWorker } from '../storage/storage';
 import { COLORS, SPACING, RADIUS } from '../assets/theme';
 
 const SHIFTS = ['Morning (6AM-2PM)', 'Afternoon (2PM-10PM)', 'Night (10PM-6AM)'];
@@ -12,9 +11,7 @@ const DESIGNATIONS = ['Toll Collector', 'Helper', 'Supervisor Assistant', 'Secur
 
 export default function RegisterWorkerScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const [form, setForm] = useState({
-    name: '', employeeId: '', phone: '', shift: '', designation: '',
-  });
+  const [form, setForm] = useState({ name: '', employeeId: '', phone: '' });
   const [selectedShift, setSelectedShift] = useState(null);
   const [selectedDesig, setSelectedDesig] = useState(null);
 
@@ -37,7 +34,6 @@ export default function RegisterWorkerScreen({ navigation }) {
       faceImages: [],
       registeredAt: new Date().toISOString(),
     };
-
     navigation.navigate('FaceCapture', { worker, mode: 'register' });
   };
 
@@ -45,8 +41,8 @@ export default function RegisterWorkerScreen({ navigation }) {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
+      {/* Fixed header */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
@@ -55,56 +51,49 @@ export default function RegisterWorkerScreen({ navigation }) {
         <View style={{ width: 60 }} />
       </View>
 
+      {/* Fully scrollable content */}
       <ScrollView
-        style={styles.scroll}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 120 }]}
       >
+        {/* Worker Info */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Worker Information</Text>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Full Name *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter worker's full name"
-              placeholderTextColor={COLORS.textMuted}
-              value={form.name}
-              onChangeText={v => update('name', v)}
-              returnKeyType="next"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Employee ID *</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. EMP001"
-              placeholderTextColor={COLORS.textMuted}
-              value={form.employeeId}
-              onChangeText={v => update('employeeId', v)}
-              autoCapitalize="characters"
-              returnKeyType="next"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="10-digit mobile number"
-              placeholderTextColor={COLORS.textMuted}
-              value={form.phone}
-              onChangeText={v => update('phone', v)}
-              keyboardType="phone-pad"
-              maxLength={10}
-              returnKeyType="done"
-            />
-          </View>
+          <Text style={styles.label}>Full Name *</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter worker's full name"
+            placeholderTextColor={COLORS.textMuted}
+            value={form.name}
+            onChangeText={v => update('name', v)}
+            returnKeyType="next"
+          />
+          <Text style={styles.label}>Employee ID *</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="e.g. EMP001"
+            placeholderTextColor={COLORS.textMuted}
+            value={form.employeeId}
+            onChangeText={v => update('employeeId', v)}
+            autoCapitalize="characters"
+            returnKeyType="next"
+          />
+          <Text style={styles.label}>Phone Number</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="10-digit mobile number"
+            placeholderTextColor={COLORS.textMuted}
+            value={form.phone}
+            onChangeText={v => update('phone', v)}
+            keyboardType="phone-pad"
+            maxLength={10}
+            returnKeyType="done"
+          />
         </View>
 
+        {/* Shift */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Shift *</Text>
           {SHIFTS.map((s, i) => (
@@ -119,6 +108,7 @@ export default function RegisterWorkerScreen({ navigation }) {
           ))}
         </View>
 
+        {/* Designation */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Designation *</Text>
           <View style={styles.chipRow}>
@@ -134,13 +124,15 @@ export default function RegisterWorkerScreen({ navigation }) {
           </View>
         </View>
 
+        {/* Info */}
         <View style={styles.infoBox}>
           <Text style={styles.infoIcon}>📷</Text>
           <Text style={styles.infoText}>
-            Next step: Capture 8 face angles for registration. This enables offline facial recognition.
+            Next: Capture 8 face angles. This enables offline facial recognition.
           </Text>
         </View>
 
+        {/* Submit */}
         <TouchableOpacity style={styles.nextBtn} onPress={handleNext} activeOpacity={0.85}>
           <Text style={styles.nextBtnText}>Continue to Face Capture →</Text>
         </TouchableOpacity>
@@ -159,23 +151,22 @@ const styles = StyleSheet.create({
   backBtn: { padding: 4 },
   backText: { fontSize: 17, color: COLORS.primary },
   headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
-  scroll: { flex: 1, padding: SPACING.lg },
+  scrollContent: { padding: SPACING.lg },
   section: {
     backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg,
     padding: SPACING.lg, marginBottom: SPACING.md,
     borderWidth: 1, borderColor: COLORS.border,
   },
   sectionTitle: {
-    fontSize: 14, fontWeight: '700', color: COLORS.textSecondary,
+    fontSize: 13, fontWeight: '700', color: COLORS.textSecondary,
     marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1,
   },
-  inputGroup: { marginBottom: SPACING.md },
-  label: { fontSize: 13, color: COLORS.textSecondary, marginBottom: 8, fontWeight: '600' },
+  label: { fontSize: 13, color: COLORS.textSecondary, marginBottom: 6, fontWeight: '600', marginTop: 4 },
   input: {
     backgroundColor: COLORS.bgElevated, borderRadius: RADIUS.md,
-    padding: SPACING.md, color: COLORS.text, fontSize: 16,
-    borderWidth: 1, borderColor: COLORS.border,
-    minHeight: 50,
+    paddingHorizontal: SPACING.md, paddingVertical: 12,
+    color: COLORS.text, fontSize: 15,
+    borderWidth: 1, borderColor: COLORS.border, marginBottom: SPACING.sm,
   },
   optionBtn: {
     flexDirection: 'row', alignItems: 'center',
@@ -185,9 +176,8 @@ const styles = StyleSheet.create({
   },
   optionBtnSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.primaryGlow },
   radio: {
-    width: 20, height: 20, borderRadius: 10,
-    borderWidth: 2, borderColor: COLORS.textMuted,
-    marginRight: SPACING.md,
+    width: 18, height: 18, borderRadius: 9,
+    borderWidth: 2, borderColor: COLORS.textMuted, marginRight: SPACING.md,
   },
   radioSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.primary },
   optionText: { fontSize: 14, color: COLORS.textSecondary },
@@ -204,14 +194,14 @@ const styles = StyleSheet.create({
   infoBox: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: COLORS.primaryGlow, borderRadius: RADIUS.md,
-    padding: SPACING.md, marginBottom: SPACING.lg,
+    padding: SPACING.md, marginBottom: SPACING.md,
     borderWidth: 1, borderColor: COLORS.primary + '33',
   },
   infoIcon: { fontSize: 20, marginRight: SPACING.sm },
   infoText: { flex: 1, fontSize: 13, color: COLORS.primary, lineHeight: 20 },
   nextBtn: {
     backgroundColor: COLORS.primary, borderRadius: RADIUS.md,
-    paddingVertical: SPACING.md + 4, alignItems: 'center',
+    paddingVertical: SPACING.md + 2, alignItems: 'center',
   },
   nextBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

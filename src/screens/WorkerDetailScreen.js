@@ -32,12 +32,13 @@ export default function WorkerDetailScreen({ navigation, route }) {
   const InfoRow = ({ label, value }) => (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value || '—'}</Text>
+      <Text style={styles.infoValue} numberOfLines={2}>{value || '—'}</Text>
     </View>
   );
 
   return (
     <View style={styles.container}>
+      {/* Fixed header */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
@@ -48,10 +49,10 @@ export default function WorkerDetailScreen({ navigation, route }) {
         </TouchableOpacity>
       </View>
 
+      {/* Scrollable content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 120 }]}
       >
         <View style={styles.profileCard}>
           <View style={styles.bigAvatar}>
@@ -153,6 +154,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
   deleteBtn: { padding: 4 },
   deleteText: { fontSize: 14, color: COLORS.error },
+  scrollContent: { paddingHorizontal: 0 },
   profileCard: {
     alignItems: 'center', padding: SPACING.xl,
     backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: COLORS.border,
@@ -179,12 +181,12 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1,
   },
   infoRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
-  infoLabel: { fontSize: 14, color: COLORS.textSecondary },
-  infoValue: { fontSize: 14, color: COLORS.text, fontWeight: '600', flexShrink: 1, textAlign: 'right', marginLeft: 8 },
+  infoLabel: { fontSize: 14, color: COLORS.textSecondary, flexShrink: 0, marginRight: 8 },
+  infoValue: { fontSize: 14, color: COLORS.text, fontWeight: '600', flex: 1, textAlign: 'right' },
   anglesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   angleChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
