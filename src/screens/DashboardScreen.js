@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   getSupervisorSession, getWorkers,
@@ -11,6 +12,7 @@ import {
 import { COLORS, SPACING, RADIUS } from '../assets/theme';
 
 export default function DashboardScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [supervisor, setSupervisor] = useState(null);
   const [stats, setStats] = useState({ total: 0, todayPresent: 0, registered: 0 });
 
@@ -70,7 +72,7 @@ export default function DashboardScreen({ navigation }) {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View>
           <Text style={styles.greeting}>Welcome back 👋</Text>
           <Text style={styles.name}>{supervisor?.name || 'Supervisor'}</Text>
@@ -133,7 +135,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    padding: SPACING.lg, paddingTop: 56,
+    padding: SPACING.lg,
     backgroundColor: COLORS.bgCard,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },

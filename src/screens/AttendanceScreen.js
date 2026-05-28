@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   FlatList, Alert, Animated, Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -15,6 +16,7 @@ const OVAL_W = SW * 0.55;
 const OVAL_H = OVAL_W * 1.25;
 
 export default function AttendanceScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [workers, setWorkers] = useState([]);
   const [mode, setMode] = useState('camera'); // 'camera' | 'manual'
@@ -119,7 +121,7 @@ export default function AttendanceScreen({ navigation }) {
       {mode === 'camera' ? (
         <>
           <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front" />
-          <View style={styles.camOverlay}>
+          <View style={[styles.camOverlay, { paddingTop: insets.top + 12 }]}>
             {/* Header */}
             <View style={styles.topBar}>
               <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
@@ -188,7 +190,7 @@ export default function AttendanceScreen({ navigation }) {
       ) : (
         /* Manual / AI-result selection */
         <View style={styles.container}>
-          <View style={styles.manualHeader}>
+          <View style={[styles.manualHeader, { paddingTop: insets.top + 12 }]}>
             <TouchableOpacity onPress={() => setMode('camera')} style={styles.backBtn}>
               <Text style={styles.backText}>‹ Camera</Text>
             </TouchableOpacity>
@@ -255,7 +257,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   camOverlay: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
-    alignItems: 'center', paddingTop: 52, paddingBottom: 40,
+    alignItems: 'center', paddingBottom: 40,
   },
   topBar: {
     flexDirection: 'row', alignItems: 'center',
@@ -314,7 +316,7 @@ const styles = StyleSheet.create({
   resultMsg: { fontSize: 14, color: 'rgba(255,255,255,0.9)', marginTop: 2 },
   manualHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
+    paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
     backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   manualHint: {

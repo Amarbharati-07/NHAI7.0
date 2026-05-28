@@ -3,10 +3,12 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getWorkerAttendance, deleteWorker } from '../storage/storage';
 import { COLORS, SPACING, RADIUS, FACE_ANGLES } from '../assets/theme';
 
 export default function WorkerDetailScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { worker } = route.params;
   const [attendance, setAttendance] = useState([]);
 
@@ -36,7 +38,7 @@ export default function WorkerDetailScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
@@ -134,7 +136,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
+    paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
     backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   backBtn: { padding: 4 },

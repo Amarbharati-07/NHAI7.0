@@ -4,6 +4,7 @@ import {
   StyleSheet, KeyboardAvoidingView, Platform,
   Alert, ActivityIndicator, ScrollView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { saveSupervisorSession, saveTollInfo } from '../storage/storage';
 import { COLORS, SPACING, RADIUS } from '../assets/theme';
 
@@ -15,6 +16,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 export default function LoginScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [supervisorId, setSupervisorId] = useState('');
   const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
@@ -48,7 +50,7 @@ export default function LoginScreen({ navigation }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + SPACING.lg, paddingBottom: insets.bottom + SPACING.lg }]} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.logoBox}>

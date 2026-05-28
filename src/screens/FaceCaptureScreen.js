@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   Alert, Animated, Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { saveWorker } from '../storage/storage';
 import { COLORS, SPACING, RADIUS, FACE_ANGLES } from '../assets/theme';
@@ -12,6 +13,7 @@ const OVAL_W = SW * 0.6;
 const OVAL_H = OVAL_W * 1.25;
 
 export default function FaceCaptureScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { worker, mode } = route.params;
   const [permission, requestPermission] = useCameraPermissions();
   const [currentStep, setCurrentStep] = useState(0);
@@ -128,7 +130,7 @@ export default function FaceCaptureScreen({ navigation, route }) {
       <Animated.View style={[styles.flashOverlay, { opacity: successAnim }]} />
 
       {/* Dark overlay with oval cutout effect */}
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { paddingTop: insets.top + 12 }]}>
         {/* Top section */}
         <View style={styles.topBar}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.cancelBtn}>
@@ -233,7 +235,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
-    paddingTop: 52,
     paddingBottom: 40,
   },
   topBar: {

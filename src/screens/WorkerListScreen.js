@@ -3,11 +3,13 @@ import {
   View, Text, TouchableOpacity, StyleSheet,
   FlatList, TextInput, Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { getWorkers, deleteWorker } from '../storage/storage';
 import { COLORS, SPACING, RADIUS } from '../assets/theme';
 
 export default function WorkerListScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [workers, setWorkers] = useState([]);
   const [search, setSearch] = useState('');
 
@@ -42,7 +44,7 @@ export default function WorkerListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
@@ -117,7 +119,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
+    paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md,
     backgroundColor: COLORS.bgCard, borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   backBtn: { padding: 4 },
