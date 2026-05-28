@@ -44,9 +44,9 @@ export default function RegisterWorkerScreen({ navigation }) {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
-      {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
@@ -55,7 +55,13 @@ export default function RegisterWorkerScreen({ navigation }) {
         <View style={{ width: 60 }} />
       </View>
 
-      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xxl }}
+      >
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Worker Information</Text>
 
@@ -67,6 +73,7 @@ export default function RegisterWorkerScreen({ navigation }) {
               placeholderTextColor={COLORS.textMuted}
               value={form.name}
               onChangeText={v => update('name', v)}
+              returnKeyType="next"
             />
           </View>
 
@@ -79,6 +86,7 @@ export default function RegisterWorkerScreen({ navigation }) {
               value={form.employeeId}
               onChangeText={v => update('employeeId', v)}
               autoCapitalize="characters"
+              returnKeyType="next"
             />
           </View>
 
@@ -92,11 +100,11 @@ export default function RegisterWorkerScreen({ navigation }) {
               onChangeText={v => update('phone', v)}
               keyboardType="phone-pad"
               maxLength={10}
+              returnKeyType="done"
             />
           </View>
         </View>
 
-        {/* Shift */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Shift *</Text>
           {SHIFTS.map((s, i) => (
@@ -111,7 +119,6 @@ export default function RegisterWorkerScreen({ navigation }) {
           ))}
         </View>
 
-        {/* Designation */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Designation *</Text>
           <View style={styles.chipRow}>
@@ -127,7 +134,6 @@ export default function RegisterWorkerScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Info box */}
         <View style={styles.infoBox}>
           <Text style={styles.infoIcon}>📷</Text>
           <Text style={styles.infoText}>
@@ -135,11 +141,9 @@ export default function RegisterWorkerScreen({ navigation }) {
           </Text>
         </View>
 
-        <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
+        <TouchableOpacity style={styles.nextBtn} onPress={handleNext} activeOpacity={0.85}>
           <Text style={styles.nextBtnText}>Continue to Face Capture →</Text>
         </TouchableOpacity>
-
-        <View style={{ height: SPACING.xxl }} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -161,13 +165,17 @@ const styles = StyleSheet.create({
     padding: SPACING.lg, marginBottom: SPACING.md,
     borderWidth: 1, borderColor: COLORS.border,
   },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary, marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1 },
+  sectionTitle: {
+    fontSize: 14, fontWeight: '700', color: COLORS.textSecondary,
+    marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1,
+  },
   inputGroup: { marginBottom: SPACING.md },
   label: { fontSize: 13, color: COLORS.textSecondary, marginBottom: 8, fontWeight: '600' },
   input: {
     backgroundColor: COLORS.bgElevated, borderRadius: RADIUS.md,
     padding: SPACING.md, color: COLORS.text, fontSize: 16,
     borderWidth: 1, borderColor: COLORS.border,
+    minHeight: 50,
   },
   optionBtn: {
     flexDirection: 'row', alignItems: 'center',
@@ -177,7 +185,7 @@ const styles = StyleSheet.create({
   },
   optionBtnSelected: { borderColor: COLORS.primary, backgroundColor: COLORS.primaryGlow },
   radio: {
-    width: 18, height: 18, borderRadius: 9,
+    width: 20, height: 20, borderRadius: 10,
     borderWidth: 2, borderColor: COLORS.textMuted,
     marginRight: SPACING.md,
   },
@@ -200,10 +208,10 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: COLORS.primary + '33',
   },
   infoIcon: { fontSize: 20, marginRight: SPACING.sm },
-  infoText: { flex: 1, fontSize: 13, color: COLORS.primary, lineHeight: 18 },
+  infoText: { flex: 1, fontSize: 13, color: COLORS.primary, lineHeight: 20 },
   nextBtn: {
     backgroundColor: COLORS.primary, borderRadius: RADIUS.md,
-    padding: SPACING.md + 2, alignItems: 'center',
+    paddingVertical: SPACING.md + 4, alignItems: 'center',
   },
   nextBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

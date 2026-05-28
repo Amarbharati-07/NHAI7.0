@@ -43,13 +43,16 @@ export default function WorkerDetailScreen({ navigation, route }) {
           <Text style={styles.backText}>‹ Back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Worker Profile</Text>
-        <TouchableOpacity onPress={handleDelete}>
+        <TouchableOpacity onPress={handleDelete} style={styles.deleteBtn}>
           <Text style={styles.deleteText}>Delete</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Profile card */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xxl }}
+      >
         <View style={styles.profileCard}>
           <View style={styles.bigAvatar}>
             <Text style={styles.bigAvatarText}>{worker.name.charAt(0).toUpperCase()}</Text>
@@ -58,21 +61,26 @@ export default function WorkerDetailScreen({ navigation, route }) {
           <Text style={styles.profileId}>{worker.employeeId}</Text>
           <View style={[styles.faceBadge, worker.faceRegistered ? styles.faceOk : styles.facePending]}>
             <Text style={styles.faceText}>
-              {worker.faceRegistered ? `✅ Face Registered (${worker.faceImages?.length || 0} angles)` : '⚠️ Face Not Registered'}
+              {worker.faceRegistered
+                ? `✅ Face Registered (${worker.faceImages?.length || 0} angles)`
+                : '⚠️ Face Not Registered'}
             </Text>
           </View>
         </View>
 
-        {/* Details */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Details</Text>
           <InfoRow label="Designation" value={worker.designation} />
           <InfoRow label="Shift" value={worker.shift} />
           <InfoRow label="Phone" value={worker.phone || 'Not provided'} />
-          <InfoRow label="Registered" value={worker.registeredAt ? new Date(worker.registeredAt).toLocaleDateString('en-IN') : '—'} />
+          <InfoRow
+            label="Registered"
+            value={worker.registeredAt
+              ? new Date(worker.registeredAt).toLocaleDateString('en-IN')
+              : '—'}
+          />
         </View>
 
-        {/* Face registration status */}
         {worker.faceRegistered && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Face Capture Status</Text>
@@ -91,17 +99,16 @@ export default function WorkerDetailScreen({ navigation, route }) {
           </View>
         )}
 
-        {/* Re-register face button */}
         <TouchableOpacity
           style={styles.reregBtn}
           onPress={() => navigation.navigate('FaceCapture', { worker, mode: 'register' })}
+          activeOpacity={0.8}
         >
           <Text style={styles.reregBtnText}>
             {worker.faceRegistered ? '🔄 Re-register Face' : '📷 Register Face'}
           </Text>
         </TouchableOpacity>
 
-        {/* Attendance history */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Attendance ({attendance.length} records)</Text>
           {attendance.length === 0 ? (
@@ -112,10 +119,14 @@ export default function WorkerDetailScreen({ navigation, route }) {
                 <View style={styles.attDot} />
                 <View style={styles.attInfo}>
                   <Text style={styles.attDate}>
-                    {new Date(r.timestamp).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })}
+                    {new Date(r.timestamp).toLocaleDateString('en-IN', {
+                      weekday: 'short', day: '2-digit', month: 'short',
+                    })}
                   </Text>
                   <Text style={styles.attTime}>
-                    {new Date(r.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(r.timestamp).toLocaleTimeString('en-IN', {
+                      hour: '2-digit', minute: '2-digit',
+                    })}
                   </Text>
                 </View>
                 <View style={[styles.syncBadge, r.synced ? styles.syncOk : styles.syncPending]}>
@@ -125,8 +136,6 @@ export default function WorkerDetailScreen({ navigation, route }) {
             ))
           )}
         </View>
-
-        <View style={{ height: SPACING.xxl }} />
       </ScrollView>
     </View>
   );
@@ -142,6 +151,7 @@ const styles = StyleSheet.create({
   backBtn: { padding: 4 },
   backText: { fontSize: 17, color: COLORS.primary },
   headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
+  deleteBtn: { padding: 4 },
   deleteText: { fontSize: 14, color: COLORS.error },
   profileCard: {
     alignItems: 'center', padding: SPACING.xl,
@@ -164,14 +174,17 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg, padding: SPACING.lg,
     borderWidth: 1, borderColor: COLORS.border,
   },
-  cardTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1 },
+  cardTitle: {
+    fontSize: 13, fontWeight: '700', color: COLORS.textSecondary,
+    marginBottom: SPACING.md, textTransform: 'uppercase', letterSpacing: 1,
+  },
   infoRow: {
     flexDirection: 'row', justifyContent: 'space-between',
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1, borderBottomColor: COLORS.border,
   },
   infoLabel: { fontSize: 14, color: COLORS.textSecondary },
-  infoValue: { fontSize: 14, color: COLORS.text, fontWeight: '600' },
+  infoValue: { fontSize: 14, color: COLORS.text, fontWeight: '600', flexShrink: 1, textAlign: 'right', marginLeft: 8 },
   anglesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   angleChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,

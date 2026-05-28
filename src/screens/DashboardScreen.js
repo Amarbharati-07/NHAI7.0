@@ -58,12 +58,11 @@ export default function DashboardScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* ── Hero Header (splash-screen style) ── */}
+      {/* ── Hero Header ── */}
       <View style={[styles.hero, { paddingTop: insets.top + 20 }]}>
-        {/* Top row */}
         <View style={styles.heroTop}>
           <View style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>🛣️ {supervisor?.toll || 'Toll Plaza'}</Text>
+            <Text style={styles.heroBadgeText} numberOfLines={1}>🛣️ {supervisor?.toll || 'Toll Plaza'}</Text>
           </View>
           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
             <Text style={styles.logoutIcon}>⏻</Text>
@@ -71,14 +70,12 @@ export default function DashboardScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Greeting */}
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
           <Text style={styles.heroGreeting}>Welcome back 👋</Text>
-          <Text style={styles.heroName}>{supervisor?.name || 'Supervisor'}</Text>
+          <Text style={styles.heroName} numberOfLines={1}>{supervisor?.name || 'Supervisor'}</Text>
           <Text style={styles.heroDate}>{today}</Text>
         </Animated.View>
 
-        {/* Attendance rate pill */}
         <Animated.View style={[styles.ratePill, { opacity: fadeAnim }]}>
           <View style={styles.rateBarBg}>
             <View style={[styles.rateBarFill, { width: `${attendanceRate}%` }]} />
@@ -88,11 +85,10 @@ export default function DashboardScreen({ navigation }) {
           </Text>
         </Animated.View>
 
-        {/* Stat cards inside hero */}
         <View style={styles.statsRow}>
-          <StatCard value={stats.total} label="Workers" icon="👷" light />
-          <StatCard value={stats.registered} label="Face ID" icon="🤖" light />
-          <StatCard value={stats.todayPresent} label="Present" icon="✅" light />
+          <StatCard value={stats.total} label="Workers" icon="👷" />
+          <StatCard value={stats.registered} label="Face ID" icon="🤖" />
+          <StatCard value={stats.todayPresent} label="Present" icon="✅" />
         </View>
       </View>
 
@@ -101,6 +97,7 @@ export default function DashboardScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.xl }}
+        keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.sectionTitle}>Quick Actions</Text>
 
@@ -137,9 +134,9 @@ export default function DashboardScreen({ navigation }) {
   );
 }
 
-function StatCard({ value, label, icon, light }) {
+function StatCard({ value, label, icon }) {
   return (
-    <View style={[styles.statCard, light && styles.statCardLight]}>
+    <View style={styles.statCard}>
       <Text style={styles.statIcon}>{icon}</Text>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
@@ -167,7 +164,6 @@ function ActionCard({ icon, title, subtitle, color, onPress }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
 
-  /* ── Hero ── */
   hero: {
     backgroundColor: COLORS.primary,
     paddingHorizontal: SPACING.lg,
@@ -180,9 +176,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between', marginBottom: SPACING.md,
   },
   heroBadge: {
+    flex: 1,
     backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: RADIUS.full, paddingHorizontal: 12, paddingVertical: 5,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
+    marginRight: SPACING.sm,
   },
   heroBadgeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
   logoutBtn: {
@@ -194,7 +192,7 @@ const styles = StyleSheet.create({
   logoutIcon: { fontSize: 13, color: '#fff' },
   logoutText: { fontSize: 13, color: '#fff', fontWeight: '700' },
   heroGreeting: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 2 },
-  heroName: { fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
+  heroName: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
   heroDate: { fontSize: 12, color: 'rgba(255,255,255,0.65)', marginTop: 3, marginBottom: SPACING.md },
 
   ratePill: {
@@ -219,17 +217,13 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1, alignItems: 'center', padding: SPACING.sm,
     borderRadius: RADIUS.lg,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
-  },
-  statCardLight: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   statIcon: { fontSize: 18, marginBottom: 2 },
   statValue: { fontSize: 22, fontWeight: '900', color: '#fff' },
   statLabel: { fontSize: 10, color: 'rgba(255,255,255,0.75)', marginTop: 1, fontWeight: '600' },
 
-  /* ── Scroll / Actions ── */
   scroll: { flex: 1, paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg },
   sectionTitle: {
     fontSize: 15, fontWeight: '800', color: COLORS.text,

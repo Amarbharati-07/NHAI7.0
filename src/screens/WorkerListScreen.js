@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  FlatList, TextInput, Alert,
+  FlatList, TextInput, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -43,7 +43,10 @@ export default function WorkerListScreen({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>‹ Back</Text>
@@ -65,13 +68,25 @@ export default function WorkerListScreen({ navigation }) {
           placeholderTextColor={COLORS.textMuted}
           value={search}
           onChangeText={setSearch}
+          returnKeyType="search"
         />
+        {search.length > 0 && (
+          <TouchableOpacity onPress={() => setSearch('')} style={styles.clearBtn}>
+            <Text style={styles.clearText}>✕</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <FlatList
         data={filtered}
         keyExtractor={item => item.id}
-        contentContainerStyle={{ padding: SPACING.lg, paddingTop: SPACING.sm }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + SPACING.xl },
+        ]}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.workerCard}
@@ -111,7 +126,7 @@ export default function WorkerListScreen({ navigation }) {
           </View>
         }
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -139,6 +154,9 @@ const styles = StyleSheet.create({
   },
   searchIcon: { fontSize: 16, marginRight: SPACING.sm },
   searchInput: { flex: 1, paddingVertical: SPACING.md, color: COLORS.text, fontSize: 14 },
+  clearBtn: { padding: 4 },
+  clearText: { fontSize: 14, color: COLORS.textMuted },
+  listContent: { padding: SPACING.lg, paddingTop: SPACING.sm },
   workerCard: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg,

@@ -19,9 +19,9 @@ export default function AttendanceScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [workers, setWorkers] = useState([]);
-  const [mode, setMode] = useState('camera'); // 'camera' | 'manual'
+  const [mode, setMode] = useState('camera');
   const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState(null); // null | 'success' | 'already'
+  const [scanResult, setScanResult] = useState(null);
   const [selectedWorker, setSelectedWorker] = useState(null);
   const cameraRef = useRef(null);
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -52,17 +52,11 @@ export default function AttendanceScreen({ navigation }) {
     setWorkers(registered);
   };
 
-  // ── This is where AI model will plug in ──
-  // Currently: simulates scan and shows worker picker
   const handleScan = async () => {
     if (scanning) return;
     setScanning(true);
-
-    // Simulate AI processing (replace with real TFLite inference)
     await new Promise(r => setTimeout(r, 1500));
-
     setScanning(false);
-    // Switch to manual selection — replace this with AI recognition result
     setMode('manual');
   };
 
@@ -106,9 +100,10 @@ export default function AttendanceScreen({ navigation }) {
 
   if (!permission?.granted) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: SPACING.xl }]}>
-        <Text style={{ fontSize: 50, marginBottom: 16 }}>📷</Text>
-        <Text style={[styles.headerTitle, { textAlign: 'center', marginBottom: 8 }]}>Camera Required</Text>
+      <View style={[styles.container, styles.permCenter]}>
+        <Text style={styles.permIcon}>📷</Text>
+        <Text style={styles.permTitle}>Camera Required</Text>
+        <Text style={styles.permSub}>Camera access is needed to scan faces</Text>
         <TouchableOpacity style={styles.scanBtn} onPress={requestPermission}>
           <Text style={styles.scanBtnText}>Grant Permission</Text>
         </TouchableOpacity>
@@ -116,13 +111,14 @@ export default function AttendanceScreen({ navigation }) {
     );
   }
 
+  const bottomPad = insets.bottom + 24;
+
   return (
     <View style={styles.container}>
       {mode === 'camera' ? (
         <>
           <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front" />
-          <View style={[styles.camOverlay, { paddingTop: insets.top + 12 }]}>
-            {/* Header */}
+          <View style={[styles.camOverlay, { paddingTop: insets.top + 12, paddingBottom: bottomPad }]}>
             <View style={styles.topBar}>
               <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                 <Text style={styles.backText}>‹ Back</Text>
@@ -135,7 +131,6 @@ export default function AttendanceScreen({ navigation }) {
 
             <Text style={styles.scanHint}>Position face inside the oval</Text>
 
-            {/* Oval guide */}
             <View style={styles.ovalArea}>
               <Animated.View
                 style={[
@@ -151,12 +146,10 @@ export default function AttendanceScreen({ navigation }) {
               )}
             </View>
 
-            {/* AI note */}
             <View style={styles.aiBadge}>
               <Text style={styles.aiBadgeText}>🤖 AI Recognition — Tap to scan</Text>
             </View>
 
-            {/* Scan button */}
             <TouchableOpacity
               style={[styles.scanBtn, scanning && styles.scanBtnDisabled]}
               onPress={handleScan}
@@ -167,7 +160,6 @@ export default function AttendanceScreen({ navigation }) {
               </Text>
             </TouchableOpacity>
 
-            {/* Result overlay */}
             {scanResult && (
               <Animated.View
                 style={[
@@ -188,7 +180,6 @@ export default function AttendanceScreen({ navigation }) {
           </View>
         </>
       ) : (
-        /* Manual / AI-result selection */
         <View style={styles.container}>
           <View style={[styles.manualHeader, { paddingTop: insets.top + 12 }]}>
             <TouchableOpacity onPress={() => setMode('camera')} style={styles.backBtn}>
@@ -207,8 +198,14 @@ export default function AttendanceScreen({ navigation }) {
           <FlatList
             data={workers}
             keyExtractor={item => item.id}
-            contentContainerStyle={{ padding: SPACING.lg }}
-            renderItem={({ item }) => <WorkerAttendanceCard worker={item} onPress={() => confirmAttendance(item)} />}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.listContent,
+              { paddingBottom: insets.bottom + SPACING.xl },
+            ]}
+            renderItem={({ item }) => (
+              <WorkerAttendanceCard worker={item} onPress={() => confirmAttendance(item)} />
+            )}
             ListEmptyComponent={
               <View style={styles.emptyBox}>
                 <Text style={styles.emptyIcon}>👤</Text>
@@ -255,9 +252,13 @@ function WorkerAttendanceCard({ worker, onPress }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
+  permCenter: { justifyContent: 'center', alignItems: 'center', padding: SPACING.xl },
+  permIcon: { fontSize: 56, marginBottom: SPACING.md },
+  permTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text, marginBottom: 8, textAlign: 'center' },
+  permSub: { fontSize: 14, color: COLORS.textSecondary, textAlign: 'center', marginBottom: SPACING.xl },
   camOverlay: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
-    alignItems: 'center', paddingBottom: 40,
+    alignItems: 'center',
   },
   topBar: {
     flexDirection: 'row', alignItems: 'center',
@@ -323,6 +324,7 @@ const styles = StyleSheet.create({
     fontSize: 13, color: COLORS.textSecondary,
     paddingHorizontal: SPACING.lg, paddingTop: SPACING.md,
   },
+  listContent: { padding: SPACING.lg },
   workerCard: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg,

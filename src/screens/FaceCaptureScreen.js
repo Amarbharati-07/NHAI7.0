@@ -9,7 +9,7 @@ import { saveWorker } from '../storage/storage';
 import { COLORS, SPACING, RADIUS, FACE_ANGLES } from '../assets/theme';
 
 const { width: SW } = Dimensions.get('window');
-const OVAL_W = SW * 0.6;
+const OVAL_W = SW * 0.58;
 const OVAL_H = OVAL_W * 1.25;
 
 export default function FaceCaptureScreen({ navigation, route }) {
@@ -28,7 +28,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
     if (!permission?.granted) requestPermission();
   }, []);
 
-  // Pulse animation for oval guide
   useEffect(() => {
     const pulse = Animated.loop(
       Animated.sequence([
@@ -44,7 +43,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
     if (capturing || !cameraRef.current) return;
     setCapturing(true);
 
-    // Countdown 3..2..1
     for (let i = 3; i >= 1; i--) {
       setCountdown(i);
       await new Promise(r => setTimeout(r, 700));
@@ -58,7 +56,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
         skipProcessing: false,
       });
 
-      // Success flash
       Animated.sequence([
         Animated.timing(successAnim, { toValue: 1, duration: 100, useNativeDriver: true }),
         Animated.timing(successAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
@@ -78,7 +75,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
       if (currentStep < FACE_ANGLES.length - 1) {
         setCurrentStep(s => s + 1);
       } else {
-        // All 8 angles captured — save worker
         await finishRegistration(newImages);
       }
     } catch (e) {
@@ -119,19 +115,17 @@ export default function FaceCaptureScreen({ navigation, route }) {
   }
 
   const angle = FACE_ANGLES[currentStep];
-  const progress = currentStep / FACE_ANGLES.length;
 
   return (
     <View style={styles.container}>
-      {/* Camera */}
       <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front" />
 
-      {/* Success Flash */}
       <Animated.View style={[styles.flashOverlay, { opacity: successAnim }]} />
 
-      {/* Dark overlay with oval cutout effect */}
-      <View style={[styles.overlay, { paddingTop: insets.top + 12 }]}>
-        {/* Top section */}
+      <View style={[
+        styles.overlay,
+        { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 },
+      ]}>
         <View style={styles.topBar}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.cancelBtn}>
             <Text style={styles.cancelText}>✕ Cancel</Text>
@@ -140,13 +134,11 @@ export default function FaceCaptureScreen({ navigation, route }) {
           <Text style={styles.topStep}>{currentStep + 1}/{FACE_ANGLES.length}</Text>
         </View>
 
-        {/* Worker name */}
         <View style={styles.workerBadge}>
           <Text style={styles.workerName}>👤 {worker.name}</Text>
           <Text style={styles.workerEmp}>{worker.employeeId}</Text>
         </View>
 
-        {/* Progress dots */}
         <View style={styles.dotsRow}>
           {FACE_ANGLES.map((_, i) => (
             <View
@@ -160,7 +152,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
           ))}
         </View>
 
-        {/* Oval face guide */}
         <View style={styles.ovalArea}>
           <Animated.View
             style={[
@@ -176,7 +167,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
           )}
         </View>
 
-        {/* Instruction */}
         <View style={styles.instructionCard}>
           <Text style={styles.instrEmoji}>{angle.emoji}</Text>
           <View style={styles.instrTextBox}>
@@ -185,7 +175,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
           </View>
         </View>
 
-        {/* Captured thumbnails row */}
         <View style={styles.thumbRow}>
           {FACE_ANGLES.map((a, i) => (
             <View
@@ -204,7 +193,6 @@ export default function FaceCaptureScreen({ navigation, route }) {
           ))}
         </View>
 
-        {/* Capture button */}
         <TouchableOpacity
           style={[styles.captureBtn, capturing && styles.captureBtnDisabled]}
           onPress={startCapture}
@@ -235,7 +223,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
-    paddingBottom: 40,
   },
   topBar: {
     flexDirection: 'row', alignItems: 'center',
@@ -255,7 +242,7 @@ const styles = StyleSheet.create({
   workerName: { fontSize: 13, fontWeight: '700', color: '#fff' },
   workerEmp: { fontSize: 12, color: 'rgba(255,107,53,0.9)' },
   dotsRow: {
-    flexDirection: 'row', gap: 5, marginBottom: SPACING.md,
+    flexDirection: 'row', gap: 5, marginBottom: SPACING.sm,
   },
   dot: {
     width: 8, height: 8, borderRadius: 4,
@@ -285,18 +272,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: RADIUS.lg,
     paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md,
-    marginBottom: SPACING.md, width: SW - 48,
+    marginBottom: SPACING.sm, width: SW - 48,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
-  instrEmoji: { fontSize: 32, marginRight: SPACING.md },
+  instrEmoji: { fontSize: 28, marginRight: SPACING.md },
   instrTextBox: { flex: 1 },
-  instrLabel: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  instrSub: { fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 2 },
+  instrLabel: { fontSize: 17, fontWeight: '800', color: '#fff' },
+  instrSub: { fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 2 },
   thumbRow: {
-    flexDirection: 'row', gap: 6, marginBottom: SPACING.lg,
+    flexDirection: 'row', gap: 6, marginBottom: SPACING.md,
   },
   thumb: {
-    width: 34, height: 34, borderRadius: RADIUS.sm,
+    width: 32, height: 32, borderRadius: RADIUS.sm,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center', alignItems: 'center',

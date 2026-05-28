@@ -15,7 +15,7 @@ export default function AttendanceHistoryScreen({ navigation }) {
   const [records, setRecords] = useState([]);
   const [unsyncedCount, setUnsyncedCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
-  const [filter, setFilter] = useState('all'); // 'all' | 'today' | 'unsynced'
+  const [filter, setFilter] = useState('all');
 
   useFocusEffect(useCallback(() => { loadRecords(); }, []));
 
@@ -32,7 +32,6 @@ export default function AttendanceHistoryScreen({ navigation }) {
     return true;
   });
 
-  // Simulated sync — replace with real AWS API call
   const handleSync = async () => {
     const unsynced = await getUnsyncedRecords();
     if (unsynced.length === 0) {
@@ -40,9 +39,7 @@ export default function AttendanceHistoryScreen({ navigation }) {
       return;
     }
     setSyncing(true);
-    // TODO: Replace with real AWS API call
-    // await fetch('https://your-aws-api.com/sync', { method: 'POST', body: JSON.stringify(unsynced) });
-    await new Promise(r => setTimeout(r, 1500)); // Simulate network
+    await new Promise(r => setTimeout(r, 1500));
     await markRecordsSynced(unsynced.map(r => r.id));
     setSyncing(false);
     loadRecords();
@@ -76,7 +73,6 @@ export default function AttendanceHistoryScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      {/* Sync banner */}
       {unsyncedCount > 0 && (
         <TouchableOpacity style={styles.syncBanner} onPress={handleSync}>
           <Text style={styles.syncBannerText}>
@@ -85,7 +81,6 @@ export default function AttendanceHistoryScreen({ navigation }) {
         </TouchableOpacity>
       )}
 
-      {/* Filter tabs */}
       <View style={styles.filterRow}>
         <FilterTab label={`All (${records.length})`} value="all" />
         <FilterTab label="Today" value="today" />
@@ -95,7 +90,11 @@ export default function AttendanceHistoryScreen({ navigation }) {
       <FlatList
         data={filteredRecords}
         keyExtractor={item => item.id}
-        contentContainerStyle={{ padding: SPACING.lg, paddingTop: SPACING.sm }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + SPACING.xl },
+        ]}
         renderItem={({ item }) => (
           <View style={styles.record}>
             <View style={styles.dateCol}>
@@ -155,7 +154,7 @@ const styles = StyleSheet.create({
   },
   syncBannerText: { fontSize: 13, color: COLORS.warning, fontWeight: '600' },
   filterRow: {
-    flexDirection: 'row', padding: SPACING.lg, paddingBottom: 0, gap: SPACING.sm,
+    flexDirection: 'row', padding: SPACING.lg, paddingBottom: SPACING.sm, gap: SPACING.sm,
   },
   filterTab: {
     flex: 1, paddingVertical: SPACING.sm, borderRadius: RADIUS.md,
@@ -165,6 +164,7 @@ const styles = StyleSheet.create({
   filterTabActive: { backgroundColor: COLORS.primaryGlow, borderColor: COLORS.primary + '66' },
   filterTabText: { fontSize: 12, color: COLORS.textSecondary, fontWeight: '600' },
   filterTabTextActive: { color: COLORS.primary },
+  listContent: { padding: SPACING.lg, paddingTop: SPACING.sm },
   record: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg,
